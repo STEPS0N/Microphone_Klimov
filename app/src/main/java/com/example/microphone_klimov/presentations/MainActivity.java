@@ -6,10 +6,14 @@ import android.graphics.Color;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Environment;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -31,8 +35,10 @@ public class MainActivity extends AppCompatActivity {
     View btnRecords;
     View btnRecordIcon;
     View btnPlay;
+    View btnRename;
     ImageView btnPause;
     ImageView btnPlayIcon;
+    TextView textRename;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +51,8 @@ public class MainActivity extends AppCompatActivity {
         btnPause = findViewById(R.id.btnPause);
         btnPlay = findViewById(R.id.btnPlay);
         btnPlayIcon = findViewById(R.id.btnPlayIcon);
+        textRename = findViewById(R.id.textRename);
+        btnRename = findViewById(R.id.btnRename);
 
         play = new PlayerHelper();
         record = new RecordHelper();
@@ -93,11 +101,35 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        btnRename.setOnClickListener(v -> {
+            showRenameDialog();
+        });
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void showRenameDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Переименование");
+
+        View dialogRename = LayoutInflater.from(this).inflate(R.layout.dialog, null);
+        EditText input = dialogRename.findViewById(R.id.editText);
+        input.setHint("Введите текст");
+        builder.setView(dialogRename);
+
+        builder.setPositiveButton("Сохранить", (dialog, which) -> {
+            String newText = input.getText().toString();
+            if (!newText.isEmpty()) {
+                textRename.setText(newText);
+            }
+        });
+
+        builder.setNegativeButton("Отмена", (dialog, which) -> dialog.dismiss());
+        builder.show();
     }
 
     MediaPlayer.OnCompletionListener EndPlay = new MediaPlayer.OnCompletionListener() {
